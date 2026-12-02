@@ -108,11 +108,26 @@ class Prompter:
 
         # Remember how long this text is
         self.script_height = self.font.get_height() * len(self.lines)
+
+        # Pre-render every line once (rendering is slow on a Pi, so don't do it per frame)
+        self.BuildLineSurfaces()
         
         # Start in the middle of the screen
         # (measured from the "bottom" of the script because it's flipped in the reflection)
         self.yPosition = -self.script_height + self.screen_height/2
     
+    def BuildLineSurfaces(self):
+        color = self.text_color
+        surfaces = []
+        for line in self.lines:
+            surface = self.font.render(line.strip(), True, pygame.Color(color))
+            surfaces.append(pygame.transform.flip(surface, False, True))
+        # Every line occupies the same vertical space
+        line_height = self.font.render("Ag", True, pygame.Color(color)).get_height()
+        # Swap in all at once; the config watcher thread may call this while we're drawing
+        self.line_height = line_height
+        self.line_surfaces = (surfaces, color)
+
     def WrapText(self, text, font, max_width):
         words = text.split(' ')
         lines = []
@@ -134,12 +149,20 @@ class Prompter:
         return lines
 
     def RenderText(self, y_offset):
-        for line in self.lines:
-            text_surface = self.font.render(line.strip(), True, pygame.Color(self.text_color))
-            text_surface = pygame.transform.flip(text_surface, False, True)
-            text_x = self.padding
-            self.screen.blit(text_surface, (text_x, y_offset))
-            y_offset += text_surface.get_height()
+        surfaces, color = self.line_surfaces
+        if color != self.text_color:
+            # Text colour was changed in the config; re-render
+            self.BuildLineSurfaces()
+            surfaces, color = self.line_surfaces
+        h = self.line_height
+
+        # Only draw the lines that are actually on screen
+        first = max(0, int(-y_offset // h))
+        last = min(len(surfaces), int((self.screen_height - y_offset) // h) + 1)
+        y = int(round(y_offset)) + first * h
+        for i in range(first, last):
+            self.screen.blit(surfaces[i], (self.padding, y))
+            y += h
 
     def ShowInfo(self):
         y_offset = 0
@@ -180,6 +203,9 @@ class Prompter:
         # Load the script to start
         self.LoadScript()
 
+        # scroll_speed is configured in pixels per frame at 60 FPS; convert to pixels
+        # per second so the speed doesn't depend on how fast we manage to draw.
+        dt = 0
         while True:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
@@ -205,10 +231,10 @@ class Prompter:
             else:
                 if keys[pygame.K_DOWN]:
                     if self.yPosition + self.script_height > self.font.get_height(): # Don't scroll the last line off screen
-                        self.yPosition -= self.scroll_speed  # Scroll down
+                        self.yPosition -= self.scroll_speed * 60 * dt  # Scroll down
                 if keys[pygame.K_UP]:
                     if self.yPosition < self.screen_height - 2*self.font.get_height(): # Don't scroll the first line off screen
-                        self.yPosition += self.scroll_speed  # Scroll up for reversing effect
+                        self.yPosition += self.scroll_speed * 60 * dt  # Scroll up for reversing effect
 
                 # Clear screen
                 self.screen.fill(pygame.Color(self.background_color))
@@ -220,7 +246,8 @@ class Prompter:
             pygame.display.flip()
 
             # Cap the frame rate
-            self.clock.tick(60)
+            # (tick returns ms since the last frame; clamp so a stall can't cause a big jump)
+            dt = min(self.clock.tick(60) / 1000.0, 0.1)
 
 
 
