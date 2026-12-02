@@ -33,7 +33,12 @@ pip3 install -r requirements.txt
 Connect to http://localhost:5000 (or whatever you changed the port to in `prompter.ini`)
 
 ### Running on a Raspberry Pi
-Coming soon
+The project will run under X as a normal application, and can be started from a desktop install of the Raspberry Pi OS.
+
+It can be run directly on the hardware using the framebuffer, meaning no X or Wayland is required.  To do this:
+* Review the setup.sh script. It installs some packages and makes changes like adding a user to your environment.
+* Run `./setup.sh`.  (This will optionally also install the foot pedal support.)
+* Reboot.  The prompter should start a few seconds after you see the login screen.
 
 ## Foot switch support
 This is built to support a PCSensor footswitch using the [footswitch](https://github.com/rgerganov/footswitch) project.
