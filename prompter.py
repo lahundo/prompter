@@ -64,7 +64,7 @@ class Prompter:
             self.font = pygame.font.Font(None, self.font_size)
             update_script = True
         if prev_screen_width != self.screen_width or prev_screen_height != self.screen_height:
-            self.screen = pygame.display.set_mode((self.screen_width, self.screen_height), vsync=True)
+            self.screen = pygame.display.set_mode((self.screen_width, self.screen_height), pygame.FULLSCREEN | pygame.SCALED, vsync=True)
             update_script = True
         if update_script:
             self.LoadScript()
