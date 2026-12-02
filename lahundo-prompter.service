@@ -1,0 +1,18 @@
+[Unit]
+Description=Lahundo Prompter teleprompter
+After=network.target
+
+[Service]
+Type=simple
+User=prompter
+WorkingDirectory=/opt/lahundo-prompter
+SupplementaryGroups=video render input
+Environment="SDL_VIDEODRIVER=kmsdrm"
+Environment="XDG_RUNTIME_DIR=/tmp/runtime-pygame"
+ExecStartPre=/bin/mkdir -p -m 700 /tmp/runtime-pygame
+ExecStart=/opt/lahundo-prompter/prompter.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

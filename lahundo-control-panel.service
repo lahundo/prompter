@@ -1,0 +1,14 @@
+[Unit]
+Description=Lahundo Prompter control panel
+After=network.target
+
+[Service]
+Type=simple
+User=prompter
+WorkingDirectory=/opt/lahundo-prompter
+ExecStart=/opt/lahundo-prompter/webconfig.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
