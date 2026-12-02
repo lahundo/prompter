@@ -165,7 +165,7 @@ class Prompter:
             y += h
 
     def ShowInfo(self):
-        y_offset = 0
+        y_offset = 40
         for i in self.info:
             text_surface = self.font.render(i + ": " + self.info[i], True, pygame.Color(255,255,255))
             text_surface = pygame.transform.flip(text_surface, False, True)
