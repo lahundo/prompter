@@ -14,6 +14,9 @@ The prompter is designed to scroll when the down arrow is pressed rather
 than automatically, allowing for pauses and a more natural speech flow.
 I will be using a foot pedal to control this.
 
+## Physical build
+See the [Hackaday project](https://hackaday.io/project/202247/details/) for materials and assembly.
+
 ## Running
 ### Running locally
 Put your script in the `/scripts` folder and update `prompter.ini`
@@ -35,7 +38,7 @@ Connect to http://localhost:5000 (or whatever you changed the port to in `prompt
 ### Running on a Raspberry Pi
 The project will run under X as a normal application, and can be started from a desktop install of the Raspberry Pi OS.
 
-It can be run directly on the hardware using the framebuffer, meaning no X or Wayland is required.  To do this:
+It can also be run directly on the hardware using the framebuffer, meaning no X or Wayland is required.  To do this:
 * Review the setup.sh script. It installs some packages and makes changes like adding a user to your environment.
 * Run `./setup.sh`.  (This will optionally also install the foot pedal support.)
 * Reboot.  The prompter should start a few seconds after you see the login screen.
@@ -79,9 +82,6 @@ You can run `./configure_pedals.sh` to set the default pedal configuration:
 There is currently _NO_ error detection on values for the configuration file.  Setting an invalid value will cause crashes.
 
 ### TODO
-* Document physical build parts and process
-* Document Pi installation
 * Document usage properly
-* Update the script when it changes on disk
 * Error detection for configuration
 * Maybe autoscrolling?
